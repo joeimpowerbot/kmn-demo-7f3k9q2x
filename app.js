@@ -124,7 +124,11 @@ function scrJoin(){const f=S.form,e=f.errors||{};const nerr=Object.keys(e).lengt
  ${field('bday','วันเกิด (พ.ศ.)',{value:f.bday,ph:'วว/ดด/ปปปป เช่น 14/02/2535',err:e.bday,mode:'numeric'})}
  <button type="button" class="check${f.mkt?' on':''}" data-act="mkt" role="checkbox" aria-checked="${f.mkt}"><span class="box">${f.mkt?IC.check:''}</span><span>รับดีลสมาชิกและข่าวสารทาง LINE และอีเมล <em>ไม่บังคับ</em></span></button>
  <button type="button" class="check${f.terms?' on':''}${e.terms?' err':''}" data-act="terms" role="checkbox" aria-checked="${f.terms}"><span class="box">${f.terms?IC.check:''}</span><span>ยอมรับ<u>เงื่อนไขสมาชิก</u>และ<u>นโยบายความเป็นส่วนตัว</u></span></button>
- ${e.terms?`<p class="errmsg inline">${IC.alert}${e.terms}</p>`:''}</div>
+ ${e.terms?`<p class="errmsg inline">${IC.alert}${e.terms}</p>`:''}
+ <button type="button" class="disclose${f.open?' open':''}" data-act="opt" aria-expanded="${f.open}">${f.open?IC.up:IC.down}<span>บอกเราเพิ่มอีกนิด <em>ไม่บังคับ</em></span>${f.open?'':'<small>ที่อยู่ สถานะครอบครัว ความสนใจ</small>'}</button>
+ ${f.open?`${field('addr','ที่อยู่',{value:f.addr,ph:'จังหวัดก็พอ เช่น กรุงเทพฯ',req:false})}
+ <div class="field"><span class="lbl">สถานะครอบครัว <em>ไม่บังคับ</em></span><div class="chips">${['โสด','คู่','มีลูก'].map(v=>chip('who',v,f.who===v)).join('')}</div></div>
+ <div class="field"><span class="lbl">สนใจอะไรบนเกาะ <em>ไม่บังคับ</em></span><div class="chips">${['ดำน้ำตื้น','พายคายัค','อาหารทะเล','พักผ่อนเงียบๆ'].map(v=>chip('int',v,f.interests.includes(v))).join('')}</div></div>`:''}</div>
  <div class="foot"><button class="btn primary" data-act="join">สมัครสมาชิก</button></div>`;}
 function scrWelcome(){return `<div class="hero" style="background-image:url(hero.jpg)">${sbar(true)}<div class="brand">KOH MUNNORK<small>PRIVATE ISLAND</small></div><div class="hero-t"><span class="eyebrow">BECOME AN ISLANDER</span><h2>เป็นชาวเกาะ<br>แล้วทุกการเข้าพักคุ้มขึ้น</h2></div></div>
  <div class="body scroll"><ol class="perks"><li><b>1 แต้มทุกคืนที่พัก</b><span>นับทั้งคืนที่คุณพักเอง และคืนที่เพื่อนพักด้วยโค้ดของคุณ</span></li><li><b>ดีลเฉพาะสมาชิก</b><span>ราคาและสิทธิพิเศษเมื่อจองตรงกับเกาะ</span></li><li><b>ครบ 10 แต้ม พักฟรี 1 คืน</b><span>ระหว่างทางแลกค็อกเทล ของที่ระลึก หรือซีฟู้ดแพลตเตอร์</span></li></ol><p class="fine">ใช้ได้กับการจองผ่านเว็บไซต์และ LINE ของเกาะมันนอกเท่านั้น</p></div>

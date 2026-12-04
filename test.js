@@ -97,6 +97,23 @@ test('มาคนเดียว absent from scrJoin', !joinFn.includes('มา
 test('คู่รัก absent from scrJoin', !joinFn.includes('คู่รัก'));
 test('ครอบครัวมีเด็ก absent from scrJoin', !joinFn.includes('ครอบครัวมีเด็ก'));
 test('กลุ่มเพื่อน absent from scrJoin', !joinFn.includes('กลุ่มเพื่อน'));
+test('มากับใครบ่อยที่สุด label absent from scrJoin', !joinFn.includes('มากับใครบ่อยที่สุด'));
+
+// 9b. Optional disclose block restored in scrJoin
+console.log('\n9b. Optional disclose block in LINE signup (scrJoin)');
+test('Optional disclose button present (data-act="opt")', joinFn.includes('data-act="opt"'));
+test('Disclose hint mentions ที่อยู่', joinFn.includes('ที่อยู่'));
+test('Disclose hint mentions สถานะครอบครัว', joinFn.includes('สถานะครอบครัว'));
+test('Disclose hint mentions ความสนใจ', joinFn.includes('ความสนใจ'));
+test('addr field present', joinFn.includes("'addr'") || joinFn.includes('"addr"') || joinFn.includes("f-addr") || joinFn.includes("data-f=\"addr\""));
+test('Interest chip ดำน้ำตื้น present', joinFn.includes('ดำน้ำตื้น'));
+test('Interest chip พายคายัค present', joinFn.includes('พายคายัค'));
+test('Interest chip อาหารทะเล present', joinFn.includes('อาหารทะเล'));
+test('Interest chip พักผ่อนเงียบๆ present', joinFn.includes('พักผ่อนเงียบๆ'));
+test('Family status option โสด present', joinFn.includes('โสด'));
+test('Family status option คู่ present', joinFn.includes('คู่'));
+test('Family status option มีลูก present', joinFn.includes('มีลูก'));
+test('Family status uses plain options (not คู่รัก/ครอบครัวมีเด็ก)', !joinFn.includes('คู่รัก') && !joinFn.includes('ครอบครัวมีเด็ก'));
 
 // 10. LINE booking function (scrBook) intact — not restyled
 console.log('\n10. LINE booking function (scrBook) intact');
