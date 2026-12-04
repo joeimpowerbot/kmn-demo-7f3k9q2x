@@ -13,7 +13,11 @@ const IC={
  copy:svg('<rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3"/>',20),
  check:svg('<path d="M5 12.5l4.5 4.5L19 7.5"/>',22),alert:svg('<circle cx="12" cy="12" r="9"/><path d="M12 7.5v5.5M12 16.5v.01"/>',22),
  search:svg('<circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/>',20),chev:svg('<path d="M9 5l7 7-7 7"/>',20),
- down:svg('<path d="M5 9l7 7 7-7"/>',20),up:svg('<path d="M5 15l7-7 7 7"/>',20)
+ down:svg('<path d="M5 9l7 7 7-7"/>',20),up:svg('<path d="M5 15l7-7 7 7"/>',20),
+ eye:svg('<path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/>',20),
+ eyeOff:svg('<path d="M17.94 17.94A10 10 0 0 1 12 20c-7 0-11-8-11-8a18.5 18.5 0 0 1 5.06-5.94M9.9 4.24A9.1 9.1 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"/><line x1="1" y1="1" x2="23" y2="23"/>',20),
+ nights:svg('<rect x="2" y="13" width="20" height="6" rx="2"/><path d="M2 13v-1a5 5 0 0 1 5-5h10a5 5 0 0 1 5 5v1"/><path d="M9 7V5m6 2V5"/>',28),
+ rates:svg('<path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"/><circle cx="7" cy="7" r="1.5"/>',28)
 };
 function qrSvg(text){const q=qrcode(0,'M');q.addData(text);q.make();const n=q.getModuleCount();let d='';for(let r=0;r<n;r++)for(let c=0;c<n;c++)if(q.isDark(r,c))d+=`M${c},${r}h1v1h-1z`;return `<svg viewBox="0 0 ${n} ${n}" shape-rendering="crispEdges" role="img" aria-label="QR code"><path d="${d}" fill="#111"/></svg>`;}
 const TODAY='14 ธ.ค. 2569';
@@ -61,6 +65,8 @@ function seed(vet){
  return {
   members,refLog,friends,
   form:{name:'ภัทรา สุขเจริญ',email:'pattra.sample@example.com',phone:'',bday:'',addr:'',who:null,interests:[],mkt:true,terms:false,open:false,errors:null},
+  webAuth:{user:null},
+  webForm:{name:'',email:'',password:'',showPw:false,familyStatus:'',forgotEmail:'',newPassword:'',mergePw:'',terms:false,errors:null},
   booking:{ref:'KMN-2412-0188',status:'pending',nights:2,code:null,input:'',cs:null},
   coupons:[],cseq:0,
   seedCoupons:[
@@ -76,7 +82,7 @@ function seed(vet){
  };
 }
 let S=seed(false);
-function freshUI(){return {role:'guest',staff:'front',g:{screen:'G01',stack:[],p:{}},c:{screen:'scan',code:''},f:{sel:'c0',detail:false},a:{screen:'list',mid:null,tab:'pts',q:'',filter:'all',rq:'',rfilter:'all',rErr:true,rBusy:false},sheet:null,modal:null,paying:false,bright:false,copied:false,toast:null,undo:null,cinput:'',fq:''};}
+function freshUI(){return {role:'guest',staff:'front',g:{screen:'G01',stack:[],p:{}},c:{screen:'scan',code:''},f:{sel:'c0',detail:false},a:{screen:'list',mid:null,tab:'pts',q:'',filter:'all',rq:'',rfilter:'all',rErr:true,rBusy:false},sheet:null,modal:null,paying:false,bright:false,copied:false,toast:null,undo:null,cinput:'',fq:'',wview:'line',wscreen:'W01',wstack:[],wp:{}};}
 let U=freshUI();
 const me=()=>S.members[0];
 const memberById=id=>S.members.find(m=>m.id===id);
@@ -116,10 +122,6 @@ function scrJoin(){const f=S.form,e=f.errors||{};const nerr=Object.keys(e).lengt
  ${field('email','อีเมล',{value:f.email,err:e.email,type:'email',mode:'email'})}
  ${field('phone','เบอร์โทร',{value:f.phone,ph:'081 234 5678',err:e.phone,help:'ใช้ค้นหาสมาชิกตอนเช็คอิน',type:'tel',mode:'tel'})}
  ${field('bday','วันเกิด (พ.ศ.)',{value:f.bday,ph:'วว/ดด/ปปปป เช่น 14/02/2535',err:e.bday,mode:'numeric'})}
- <button type="button" class="disclose${f.open?' open':''}" data-act="opt" aria-expanded="${f.open}">${f.open?IC.up:IC.down}<span>บอกเราเพิ่มอีกนิด <em>ไม่บังคับ</em></span>${f.open?'':'<small>ที่อยู่ สถานะครอบครัว ความสนใจ</small>'}</button>
- ${f.open?`${field('addr','ที่อยู่',{value:f.addr,ph:'จังหวัดก็พอ เช่น กรุงเทพฯ',req:false})}
- <div class="field"><span class="lbl">มากับใครบ่อยที่สุด <em>ไม่บังคับ</em></span><div class="chips">${['มาคนเดียว','คู่รัก','ครอบครัวมีเด็ก','กลุ่มเพื่อน'].map(v=>chip('who',v,f.who===v)).join('')}</div></div>
- <div class="field"><span class="lbl">สนใจอะไรบนเกาะ <em>ไม่บังคับ</em></span><div class="chips">${['ดำน้ำตื้น','พายคายัค','อาหารทะเล','พักผ่อนเงียบๆ'].map(v=>chip('int',v,f.interests.includes(v))).join('')}</div></div>`:''}
  <button type="button" class="check${f.mkt?' on':''}" data-act="mkt" role="checkbox" aria-checked="${f.mkt}"><span class="box">${f.mkt?IC.check:''}</span><span>รับดีลสมาชิกและข่าวสารทาง LINE และอีเมล <em>ไม่บังคับ</em></span></button>
  <button type="button" class="check${f.terms?' on':''}${e.terms?' err':''}" data-act="terms" role="checkbox" aria-checked="${f.terms}"><span class="box">${f.terms?IC.check:''}</span><span>ยอมรับ<u>เงื่อนไขสมาชิก</u>และ<u>นโยบายความเป็นส่วนตัว</u></span></button>
  ${e.terms?`<p class="errmsg inline">${IC.alert}${e.terms}</p>`:''}</div>
@@ -163,6 +165,24 @@ function scrHist(){const m=me();return `${appbar('ประวัติแต้
 function scrAcc(){const f=S.form,m=me();return `${appbar('บัญชี')}<div class="body scroll"><section class="card"><p class="k">ชื่อ</p><p class="v">${esc(m.name)}</p><p class="k" style="margin-top:8px">เบอร์โทร</p><p class="v">${m.phone}</p><p class="k" style="margin-top:8px">อีเมล</p><p class="v">${esc(f.email)}</p></section>
  <button type="button" class="check${f.mkt?' on':''}" data-act="mkt" role="checkbox" aria-checked="${f.mkt}"><span class="box">${f.mkt?IC.check:''}</span><span>รับดีลสมาชิกและข่าวสารทาง LINE และอีเมล</span></button>
  <button class="card row-card" data-go="G14"><div><p class="v">ประวัติแต้ม</p></div>${IC.chev}</button><button class="card row-card" data-go="G09L"><div><p class="v">คูปองของฉัน</p></div>${IC.chev}</button><button class="card row-card" data-go="G13"><div><p class="v">ชวนเพื่อนมาพัก</p></div>${IC.chev}</button></div>${tabbar(3)}`;}
+/* ---------- website (desktop/tablet) ---------- */
+function validateWebSignup(){const f=S.webForm,e={};if(!f.name.trim())e.name='กรอกชื่อ-นามสกุล';if(!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test((f.email||'').trim()))e.email='อีเมลไม่ถูกต้อง เช่น name@gmail.com';if(!f.password||f.password.length<8)e.password='รหัสผ่านต้องมีอย่างน้อย 8 ตัวอักษร';if(!f.terms)e.terms='ต้องยอมรับเงื่อนไขก่อนสมัคร';return e;}
+function wsNav(){const u=S.webAuth.user;return `<nav class="ws-nav" role="navigation"><a class="ws-logo" data-act="wgohome" role="button" tabindex="0">KOH MUNNORK<small>PRIVATE ISLAND</small></a><div class="ws-links"><a class="ws-link" role="button" tabindex="0">HOME</a><a class="ws-link" role="button" tabindex="0">BUNGALOWS</a><a class="ws-link" role="button" tabindex="0">ISLAND LIFE</a><a class="ws-link" role="button" tabindex="0">ACTIVITIES</a><a class="ws-link" role="button" tabindex="0">CONTACT</a></div><div class="ws-actions"><button class="ws-book-btn" data-act="wbook">BOOK NOW</button><button class="ws-lang">TH&nbsp;|&nbsp;ไทย</button>${u?`<button class="ws-signin-btn on" data-act="wsignout">${esc(u.name.split(' ')[0])} ${IC.down}</button>`:`<button class="ws-signin-btn" data-act="wgosignin">${IC.user} Sign In or Join</button>`}</div></nav>`;}
+function wsTierBar(pts){const tiers=[3,5,7,10];const fill=Math.min(pts/10*100,100);const labels=tiers.map(t=>`<span class="${pts>=t?'done':''}" style="left:${t/10*100}%">${t}${t===10?'<small>FREE NIGHT</small>':''}</span>`).join('');return `<div class="ws-tier-bar" role="progressbar" aria-valuenow="${pts}" aria-valuemax="10" aria-label="${pts} of 10 points"><div class="ws-tier-fill" style="width:${fill}%"></div>${labels}</div>`;}
+function wsHeroGuest(){return `<section class="ws-hero"><img src="hero.jpg" alt="Koh Munnork beach" class="ws-hero-img"><div class="ws-hero-ov"><h1 class="ws-h1">BECOME AN ISLANDER</h1><p class="ws-h2">FOR EVERY STAY, ISLANDER ALWAYS SAVE</p><div class="ws-perks"><div class="ws-perk">${IC.nights}<span>EARN FREE NIGHTS</span></div><div class="ws-perk">${IC.rates}<span>MEMBER RATES</span></div><div class="ws-perk">${IC.gift}<span>EXCLUSIVE PERKS</span></div></div><button class="ws-join-btn" data-act="wgosignin">Sign In or Join the tribe</button></div></section>`;}
+function wsHeroMember(){const u=S.webAuth.user;const next=[3,5,7,10].find(t=>t>u.pts)||10;return `<section class="ws-hero ws-hero-member"><img src="hero.jpg" alt="Koh Munnork beach" class="ws-hero-img"><div class="ws-hero-ov"><p class="ws-member-greet">สวัสดีคุณ ${esc(u.name.split(' ')[0])}</p><div class="ws-member-pts"><span class="ws-pts-num">${u.pts}</span><span class="ws-pts-unit">แต้ม</span><span class="ws-pts-sep">·</span><span class="ws-pts-next">อีก ${next-u.pts} แต้ม ${next===10?'แลกพักฟรี':'ถึงรางวัลถัดไป'}</span></div>${wsTierBar(u.pts)}</div></section>`;}
+function scrWebLanding(){const u=S.webAuth.user;return `${u?wsHeroMember():wsHeroGuest()}<div class="ws-page-body"><p class="ws-desc">KOH MUNNORK IS A SMALL PRIVATE ISLAND IN THE GULF OF THAILAND, RAYONG. WITH ONLY THREE HOURS DRIVE FROM BANGKOK, YOU WILL FIND PEACE, REST AND RELAXATION.</p><a class="ws-explore" role="button" tabindex="0">EXPLORE ISLAND LIFE</a></div>`;}
+function wsAuthShell(title,content){return `<div class="ws-auth-wrap"><div class="ws-auth-card"><h2 class="ws-auth-title">${title}</h2>${content}</div></div>`;}
+function wsPwField(id,label,val,show,help,err){return `<div class="field"><label for="f-${id}">${label}</label>${help?`<p class="help" id="${id}-help">${help}</p>`:''}<div class="pw-wrap${err?' has-err':''}"><input id="f-${id}" class="input${err?' err':''}" data-f="${id}" type="${show?'text':'password'}" value="${esc(val)}" autocomplete="${id==='wfpassword'?'new-password':'current-password'}" ${help?`aria-describedby="${id}-help"`:''} ${err?'aria-invalid="true"':''}><button type="button" class="pw-toggle" data-act="wtogpw" aria-label="${show?'ซ่อน':'แสดง'}รหัสผ่าน">${show?IC.eyeOff:IC.eye}</button></div>${err?`<p class="errmsg">${IC.alert}${err}</p>`:''}</div>`;}
+function scrWebSignup(){const f=S.webForm,e=f.errors||{};const nerr=Object.keys(e).length;return wsAuthShell('สมัครสมาชิก Islander',`${nerr?`<div class="banner neg" role="alert">${IC.alert}<span>ยังสมัครไม่ได้ แก้ ${nerr} จุดด้านล่างก่อน</span></div>`:''}${field('wfname','ชื่อ-นามสกุล',{value:f.name,err:e.name})}${field('wfemail','อีเมล',{value:f.email,err:e.email,type:'email',mode:'email'})}${wsPwField('wfpassword','รหัสผ่าน',f.password,f.showPw,'รหัสผ่านต้องมีอย่างน้อย 8 ตัวอักษร',e.password)}<div class="field"><label for="f-wffamily">สถานะครอบครัว <em>ไม่บังคับ</em></label><input id="f-wffamily" class="input" data-f="wffamily" type="text" value="${esc(f.familyStatus)}" placeholder="เช่น โสด, คู่, มีลูก"></div><button type="button" class="check${f.terms?' on':''}${e.terms?' err':''}" data-act="wterms" role="checkbox" aria-checked="${f.terms}"><span class="box">${f.terms?IC.check:''}</span><span>ยอมรับ<u>เงื่อนไขสมาชิก</u>และ<u>นโยบายความเป็นส่วนตัว</u></span></button>${e.terms?`<p class="errmsg inline">${IC.alert}${e.terms}</p>`:''}<button class="btn primary" data-act="wsignupsubmit">สมัครสมาชิก</button><p class="ws-auth-alt">มีบัญชีแล้ว? <button class="textlink-inline" data-act="wgologin">เข้าสู่ระบบ</button></p><div class="ws-or"><hr><span>หรือ</span><hr></div><button class="btn secondary" data-act="wlinelogin">${IC.user} เข้าสู่ระบบด้วย LINE</button>`);}
+function scrWebLogin(){const f=S.webForm,e=f.errors||{};const pwLabel=`<div class="ws-pw-label"><label for="f-wfloginpw">รหัสผ่าน</label><button class="textlink-inline sm" data-act="wgoforgot">ลืมรหัสผ่าน?</button></div>`;const pwField=`<div class="field">${pwLabel}<div class="pw-wrap${e.password?' has-err':''}"><input id="f-wfloginpw" class="input${e.password?' err':''}" data-f="wfloginpw" type="${f.showPw?'text':'password'}" value="${esc(f.password)}" autocomplete="current-password" ${e.password?'aria-invalid="true"':''}><button type="button" class="pw-toggle" data-act="wtogpw" aria-label="${f.showPw?'ซ่อน':'แสดง'}รหัสผ่าน">${f.showPw?IC.eyeOff:IC.eye}</button></div>${e.password?`<p class="errmsg">${IC.alert}${e.password}</p>`:''}</div>`;return wsAuthShell('เข้าสู่ระบบ',`${e.general?`<div class="banner neg" role="alert">${IC.alert}<span>${esc(e.general)}</span></div>`:''}${field('wfemail','อีเมล',{value:f.email,err:e.email,type:'email',mode:'email'})}${pwField}<button class="btn primary" data-act="wloginsubmit">เข้าสู่ระบบ</button><p class="ws-auth-alt">ยังไม่มีบัญชี? <button class="textlink-inline" data-act="wgosignup">สมัครสมาชิก</button></p><div class="ws-or"><hr><span>หรือ</span><hr></div><button class="btn secondary" data-act="wlinelogin">${IC.user} เข้าสู่ระบบด้วย LINE</button>`);}
+function scrWebForgot(){const f=S.webForm,e=f.errors||{};return wsAuthShell('ลืมรหัสผ่าน',`<p class="lead">กรอกอีเมลที่ใช้สมัครสมาชิก เราจะส่งลิงก์ตั้งรหัสใหม่ให้</p>${field('wfforgotemail','อีเมล',{value:f.forgotEmail||'',err:e.forgotEmail,type:'email',mode:'email'})}<button class="btn primary" data-act="wsendreset">ส่งลิงก์ตั้งรหัสใหม่</button><button class="btn link" data-act="wgologin">กลับไปเข้าสู่ระบบ</button>`);}
+function scrWebForgotSent(){return wsAuthShell('ส่งลิงก์แล้ว',`<div class="banner ok"><span>ถ้าอีเมลนี้มีบัญชีอยู่ เราส่งลิงก์ตั้งรหัสใหม่ไปแล้ว</span></div><p class="lead">ตรวจสอบกล่องอีเมล (รวมถึงโฟลเดอร์ spam) แล้วคลิกลิงก์ในอีเมล</p><button class="btn secondary" data-act="wgoreset">ตั้งรหัสผ่านใหม่ (ตัวอย่าง)</button><button class="btn link" data-act="wgologin">กลับไปเข้าสู่ระบบ</button>`);}
+function scrWebReset(){const f=S.webForm,e=f.errors||{};return wsAuthShell('ตั้งรหัสผ่านใหม่',`<p class="lead">ลิงก์นี้ใช้ได้ครั้งเดียว (ตัวอย่างสำหรับเดโม)</p>${wsPwField('wfnewpw','รหัสผ่านใหม่',f.newPassword||'',f.showPw,'รหัสผ่านต้องมีอย่างน้อย 8 ตัวอักษร',e.newPassword)}<button class="btn primary" data-act="wresetsubmit">ตั้งรหัสผ่านใหม่</button>`);}
+function scrWebMerge(){const f=S.webForm,e=f.errors||{};const pwField=`<div class="pw-wrap${e.mergePw?' has-err':''}"><input class="input${e.mergePw?' err':''}" data-f="wfmergepw" type="${f.showPw?'text':'password'}" value="${esc(f.mergePw||'')}" autocomplete="current-password" placeholder="รหัสผ่าน" ${e.mergePw?'aria-invalid="true"':''}><button type="button" class="pw-toggle" data-act="wtogpw">${f.showPw?IC.eyeOff:IC.eye}</button></div>${e.mergePw?`<p class="errmsg">${IC.alert}${e.mergePw}</p>`:''}`; return wsAuthShell('เชื่อมบัญชี LINE',`<div class="banner warn">${IC.alert}<span>พบบัญชีที่ใช้อีเมลนี้อยู่แล้ว ใส่รหัสผ่านเพื่อเชื่อมกับ LINE</span></div>${pwField}<button class="btn primary" data-act="wmergesubmit">เชื่อมบัญชี LINE</button><button class="btn link" data-act="wgologin">ยกเลิก</button>`);}
+function websiteHTML(){const ws=U.wscreen;let sc;if(ws==='W-LOGIN')sc=scrWebLogin();else if(ws==='W-SIGNUP')sc=scrWebSignup();else if(ws==='W-FORGOT')sc=scrWebForgot();else if(ws==='W-FORGOT-SENT')sc=scrWebForgotSent();else if(ws==='W-RESET')sc=scrWebReset();else if(ws==='W-MERGE')sc=scrWebMerge();else sc=scrWebLanding();return `<div class="stage-wrap"><div class="screen website" id="website">${wsNav()}${sc}</div><p class="note">มุมมองเว็บไซต์สมาชิก · เดสก์ท็อป/แท็บเล็ต · ข้อมูลทั้งหมดเป็นตัวอย่าง</p></div>`;}
+function viewSwitchHTML(){if(U.role!=='guest')return '';return `<div class="viewswitch" role="group" aria-label="เลือกช่องทาง"><button data-view="web" aria-pressed="${U.wview==='web'}">เว็บไซต์ (ใหม่)</button><button data-view="line" aria-pressed="${U.wview==='line'}">LINE OA</button></div>`;}
+
 function guestHTML(){const g=U.g;let inner;
  switch(g.screen){case 'G01':inner=scrWelcome();break;case 'G02':inner=sbar()+scrJoin();break;case 'LOAD':inner=sbar()+scrLoad();break;case 'HOME':inner=sbar()+scrHome();break;case 'G07':inner=sbar()+scrRewards();break;case 'G09':inner=sbar()+scrCoupon();break;case 'G09L':inner=sbar()+scrCoupons();break;case 'BOOK':inner=sbar()+scrBook();break;case 'G15':inner=sbar()+scrPaid();break;case 'G13':inner=sbar()+scrRef();break;case 'G14':inner=sbar()+scrHist();break;case 'ACC':inner=sbar()+scrAcc();break;default:inner=sbar()+`<div class="body"><div class="empty"><b>ยังไม่ได้ทำหน้านี้ในเดโม</b><button class="btn secondary sm" data-tab="HOME">กลับหน้าแรก</button></div></div>`;}
  const sh=U.sheet?(U.sheet.type==='redeem'?sheetRedeem():sheetShare()):'';
@@ -255,7 +275,8 @@ function flowsHTML(){const F=[['สมัครสมาชิก','join'],['จ
 function render(keepScroll){
  const st=$('#stage');const sc=st.querySelector('.body,.detail,.main');const top=sc?sc.scrollTop:0;
  document.querySelectorAll('.roles button').forEach(b=>b.setAttribute('aria-selected',String(b.dataset.role===U.role)));
- st.innerHTML=(U.role==='guest'?guestHTML():U.role==='staff'?staffHTML():backHTML());
+ const vs=$('#viewswitch');if(vs)vs.innerHTML=viewSwitchHTML();
+ st.innerHTML=(U.role==='guest'?(U.wview==='web'?websiteHTML():guestHTML()):U.role==='staff'?staffHTML():backHTML());
  $('#modal').innerHTML=modalHTML();$('#hint').innerHTML=hint();$('#flows').innerHTML=flowsHTML();
  if(keepScroll){const n=st.querySelector('.body,.detail,.main');if(n)n.scrollTop=top;}
  paintToast();
@@ -332,6 +353,22 @@ const Act={
  adjsave(){const A=S.adjust,e={};const n=parseInt(String(A.amt).replace('−','-'),10);if(!A.amt.trim()||isNaN(n)||n===0)e.amt='ใส่จำนวนแต้มที่ไม่ใช่ 0 เช่น 1 หรือ -1';if(!A.reason.trim())e.reason='ต้องใส่เหตุผลทุกครั้ง';
   const m=memberById(U.a.mid);if(!e.amt&&m.pts+n<0)e.amt='แต้มคงเหลือต้องไม่ติดลบ';
   if(Object.keys(e).length){A.err=e;return;}m.pts+=n;m.ledger.unshift({d:TODAY,t:'ปรับแต้มด้วยมือ · '+A.reason.trim(),ref:'—',by:'แผนกจองห้องพัก',a:n});U.modal=null;toast(`ปรับแต้ม ${n>0?'+':''}${n} ให้ ${m.name.split(' ')[0]} แล้ว`);},
+ wgohome(){U.wscreen='W01';U.wstack=[];S.webForm.errors=null;},
+ wgosignin(){if(S.webAuth.user){U.wscreen='W01';}else{U.wstack.push(U.wscreen);U.wscreen='W-LOGIN';}S.webForm=Object.assign({},S.webForm,{errors:null,password:'',showPw:false});},
+ wgosignup(){U.wstack.push(U.wscreen);U.wscreen='W-SIGNUP';S.webForm=Object.assign({},S.webForm,{errors:null,password:'',showPw:false,terms:false});},
+ wgologin(){U.wscreen='W-LOGIN';S.webForm=Object.assign({},S.webForm,{errors:null,password:'',showPw:false});},
+ wgoforgot(){U.wscreen='W-FORGOT';S.webForm=Object.assign({},S.webForm,{errors:null,forgotEmail:S.webForm.email||''});},
+ wgoreset(){U.wscreen='W-RESET';S.webForm=Object.assign({},S.webForm,{errors:null,newPassword:'',showPw:false});},
+ wtogpw(){S.webForm.showPw=!S.webForm.showPw;},
+ wterms(){S.webForm.terms=!S.webForm.terms;if(S.webForm.errors)delete S.webForm.errors.terms;},
+ wsignupsubmit(){const e=validateWebSignup();S.webForm.errors=Object.keys(e).length?e:null;if(S.webForm.errors)return;S.webAuth.user={name:S.webForm.name.trim(),email:S.webForm.email.trim(),pts:0,nights:0,since:TODAY};U.wscreen='W01';U.wstack=[];toast('สมัครสมาชิกสำเร็จ ยินดีต้อนรับคุณ'+S.webForm.name.trim().split(' ')[0]);},
+ wloginsubmit(){const f=S.webForm,e={};if(!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test((f.email||'').trim()))e.email='อีเมลไม่ถูกต้อง';if(!f.password)e.password='กรอกรหัสผ่าน';else if(f.password.length<8)e.password='รหัสผ่านต้องมีอย่างน้อย 8 ตัวอักษร';if(Object.keys(e).length){S.webForm.errors=e;return;}S.webAuth.user={name:'นริน กิตติวงศ์',email:f.email.trim(),pts:8,nights:9,since:'2 ก.พ. 2568'};U.wscreen='W01';U.wstack=[];S.webForm.errors=null;toast('เข้าสู่ระบบสำเร็จ');},
+ wsendreset(){U.wscreen='W-FORGOT-SENT';S.webForm.errors=null;},
+ wresetsubmit(){const f=S.webForm;if(!f.newPassword||f.newPassword.length<8){S.webForm.errors={newPassword:'รหัสผ่านต้องมีอย่างน้อย 8 ตัวอักษร'};return;}U.wscreen='W-LOGIN';S.webForm=Object.assign({},S.webForm,{errors:null,showPw:false,newPassword:''});toast('ตั้งรหัสผ่านใหม่สำเร็จ กรุณาเข้าสู่ระบบ');},
+ wlinelogin(){const em=(S.webForm.email||'').trim().toLowerCase();if(em==='pattra.sample@example.com'){U.wscreen='W-MERGE';S.webForm=Object.assign({},S.webForm,{errors:null,mergePw:''});return;}S.webAuth.user={name:'ภัทรา สุขเจริญ',email:em||'pattra.line@example.com',pts:7,nights:7,since:'15 มี.ค. 2569'};U.wscreen='W01';U.wstack=[];S.webForm.errors=null;toast('เข้าสู่ระบบด้วย LINE สำเร็จ');},
+ wmergesubmit(){const f=S.webForm;if(!f.mergePw||f.mergePw.length<8){S.webForm.errors={mergePw:'รหัสผ่านต้องมีอย่างน้อย 8 ตัวอักษร'};return;}S.webAuth.user={name:'ภัทรา สุขเจริญ',email:'pattra.sample@example.com',pts:7,nights:7,since:'15 มี.ค. 2569'};U.wscreen='W01';U.wstack=[];S.webForm=Object.assign({},S.webForm,{errors:null,showPw:false,mergePw:''});toast('เชื่อมบัญชี LINE สำเร็จ');},
+ wsignout(){S.webAuth.user=null;U.wscreen='W01';U.wstack=[];S.webForm.errors=null;},
+ wbook(){toast('BOOK NOW — เดโมนี้เปิดหน้าจองผ่าน LINE LIFF ด้านล่าง');},
  csv(el){const t=el.dataset.v;let rows;if(t==='members')rows=[['ชื่อ','เบอร์โทร','สมัครผ่าน','คืนที่พักทั้งหมด','แต้มคงเหลือ','พักล่าสุด','รับข่าวสาร']].concat(filterMembers().map(m=>[m.name,m.phone,m.src,m.nights,m.pts,m.last,m.consent?'ยินยอม':'ไม่ยินยอม']));
   else rows=[['วันที่จอง','โค้ด','เจ้าของโค้ด','ผู้ใช้โค้ด','การจอง','คืน','สถานะแต้ม']].concat(S.refLog.map(r=>[r.d,r.code,r.owner,r.user,r.b,r.n,r.lb]));
   const csv='\ufeff'+rows.map(r=>r.map(c=>`"${String(c).replace(/"/g,'""')}"`).join(',')).join('\r\n');const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));a.download=t==='members'?'islander-members-sample.csv':'referral-log-sample.csv';document.body.appendChild(a);a.click();a.remove();toast('ดาวน์โหลดไฟล์ CSV ตัวอย่างแล้ว');},
@@ -343,6 +380,7 @@ const Act={
   if(v==='back'){U.role='back';U.a.screen='list';}}
 };
 document.addEventListener('click',e=>{
+ const vw=e.target.closest('[data-view]');if(vw){U.wview=vw.dataset.view;render();return;}
  const r=e.target.closest('[data-role]');if(r){U.role=r.dataset.role;U.modal=null;render();return;}
  if(e.target.closest('#reset')){S=seed(false);U=freshUI();render();toast('เริ่มใหม่แล้ว');return;}
  if(e.target.classList&&e.target.classList.contains('modalbg')){U.modal=null;render();return;}
@@ -366,6 +404,14 @@ document.addEventListener('input',e=>{const t=e.target,k=t.dataset&&t.dataset.f;
  if(k==='aq'){U.a.q=v;const p=t.selectionStart;render();refocus('[data-f="aq"]',p);return;}
  if(k==='rq'){U.a.rq=v;const p=t.selectionStart;render();refocus('[data-f="rq"]',p);return;}
  if(k==='adjamt'){S.adjust.amt=v;return;}if(k==='adjrsn'){S.adjust.reason=v;return;}
+ if(k==='wfname'){S.webForm.name=v;return;}
+ if(k==='wfemail'){S.webForm.email=v;return;}
+ if(k==='wfpassword'){S.webForm.password=v;if(S.webForm.errors)delete S.webForm.errors.password;return;}
+ if(k==='wfloginpw'){S.webForm.password=v;if(S.webForm.errors)delete S.webForm.errors.password;return;}
+ if(k==='wffamily'){S.webForm.familyStatus=v;return;}
+ if(k==='wfforgotemail'){S.webForm.forgotEmail=v;return;}
+ if(k==='wfnewpw'){S.webForm.newPassword=v;return;}
+ if(k==='wfmergepw'){S.webForm.mergePw=v;return;}
  if(k in S.form)S.form[k]=v;});
 render();
 })();
