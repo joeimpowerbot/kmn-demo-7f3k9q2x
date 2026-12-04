@@ -193,7 +193,7 @@ em{font-style:normal;color:var(--ink3);font-weight:400;font-size:.88em}
 .ws-tier-fill{height:100%;background:#9fe0d6;border-radius:4px}
 .ws-tier-bar>span{position:absolute;top:-26px;transform:translateX(-50%);font-size:11px;font-weight:600;white-space:nowrap;color:#fff;text-shadow:0 1px 3px rgba(0,0,0,.55)}
 .ws-tier-bar>span small{display:block;font-size:9px;font-weight:400;letter-spacing:.05em;text-transform:uppercase}
-.ws-tier-bar>span.done{opacity:1;color:#9fe0d6}
+.ws-tier-bar>span.tier-done{opacity:1;color:#9fe0d6}
 
 /* below-hero content */
 .ws-page-body{padding:48px 80px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:16px;background:#fff;flex:1}
@@ -246,6 +246,7 @@ em{font-style:normal;color:var(--ink3);font-weight:400;font-size:.88em}
  .ws-perk svg{width:24px;height:24px}
  .screen.website{border-radius:0;height:auto;min-height:0;flex:1}
  .ws-hero-img{height:320px}
- .ws-nav{height:52px}
+ .ws-nav{height:auto}
+ .ws-links{flex-wrap:wrap}
  .ws-lang{display:none}
 }
